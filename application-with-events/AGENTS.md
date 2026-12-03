@@ -21,6 +21,12 @@ ExpressoTS v4 application (opinionated layout) with the type-safe Event Bus wire
 - `npm run dev`: dev server with reload.
 - `npm run build` / `npm run prod`: compile to `dist/` and run it.
 - `npm test`, `npm run lint`, `npm run format`.
+- `npx expressots check`: starts the app up to the point of listening and
+  exits, status 0 or 1, without opening a port. Run it after changing
+  providers, `@inject` or modules. `--json` prints the result as one object.
+- `npx expressots inspect --json`: routes, providers, middleware, modules and
+  who depends on whom, read from source.
+- `EXPRESSOTS_LOG=json npm run dev`: one JSON object per log line.
 - `npx expressots g <schematic> <name>`: generate code
   (service, controller, usecase, dto, module, provider, entity,
   middleware, interceptor, event, handler, guard, config).
@@ -36,7 +42,44 @@ ExpressoTS v4 application (opinionated layout) with the type-safe Event Bus wire
 - New controllers/handlers must be registered in a module passed to
   `configContainer` in `src/app.ts` (or generated modules).
 - Tests in `test/`, using `createTestApp` + `setupExpressoTSMatchers`
-  from `@expressots/core`.
+  from `@expressots/core/testing`.
+- Request bodies are validated with a zod schema named in the decorator:
+  `@validatedBody(EchoSchema)` in `src/app.controller.ts` is the pattern.
+  `npx expressots g service <name>` writes the same for a new endpoint.
+- Errors are answered as `application/problem+json`
+  (`setErrorHandler({ problemJson: true })` in `src/app.ts`). Throw
+  `new AppError(message, status)` for a failure you expect.
+
+## Errors and warnings
+
+A framework error or development warning ends with a `Code: EXPnnnn` line, with
+a `Fix:` line above it.
+
+| Code    | What happened                                                          | Fix                                                                      |
+| ------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| EXP1001 | A class asked the container for a dependency nothing provides          | Put `@provide(X)` on the class, or bind it in a module                   |
+| EXP1002 | The container cannot tell what to inject into a constructor parameter  | Add `@inject(X)` to the parameter                                        |
+| EXP2001 | `@body()` is `undefined` although the request carried a body           | Call `this.Middleware.parse()` in `configureServices()`                  |
+| EXP2002 | A handler threw an error that nothing caught                           | Fix the error named in the response's `detail`                           |
+| EXP2003 | No route matches the request's method and path                         | Check the path, the method and the global prefix                         |
+| EXP2004 | The request's `Content-Type` is not one the route accepts              | Send a type named in the response's `detail`                             |
+| EXP3001 | Validation is on, but the class of `@body()` is unknown at runtime     | Use `@validatedBody(Dto)`                                                |
+| EXP3002 | Validation is on, but class-validator or class-transformer is missing  | Install both packages                                                    |
+| EXP3003 | A value in the request broke a rule of its schema                      | Read `errors` in the response                                            |
+| EXP3004 | No registered adapter can apply the schema in `@validatedBody(schema)` | Use a class-validator class, a zod or yup schema, or register an adapter |
+| EXP4001 | Another process is listening on the application's port                 | Stop it, or start on another port with `PORT=<n>`                        |
+| EXP4002 | A `@controller` class is loaded and no module lists it                 | Add it to a module given to `configContainer()`                          |
+
+Three mistakes to avoid:
+
+- Write `@inject(Dep)` on every constructor parameter. `npm run dev` runs
+  through tsx, which emits no decorator metadata, so a parameter typed only by
+  its class fails there (EXP1002) and works after `npm run build`.
+- For a validated body write `@validatedBody(Schema)` with a zod schema, not
+  `@body() dto: SomeInterface`: an interface does not exist at runtime, so
+  nothing is checked against it.
+- Call `this.Middleware.parse()` in `configureServices`; without it `@body()`
+  is `undefined` (EXP2001).
 
 ## Do not use v3 APIs
 
