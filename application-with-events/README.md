@@ -16,9 +16,11 @@ What ships in the scaffold:
 
 Other optional v4 features such as typed configuration (`defineConfig` + `Env.*`) and interceptors are not pre-wired. Generate them with the CLI (`npx expressots g config`, `npx expressots g interceptor`) or see the docs linked below.
 
-> Looking for a leaner starter without the events example? Pick the **Application** template (`expressots new` and choose Application).
+> Looking for a leaner starter without the events example? Pick the **Application** template (`expressots new my-app -p npm --compat --template application`).
 
 ## Quick start
+
+It needs Node.js 22.15 or newer.
 
 ```bash
 # 1. Install dependencies
@@ -132,7 +134,7 @@ setupExpressoTSMatchers();
 let testApp: TestAppResult;
 
 beforeAll(async () => {
-    testApp = await createTestApp(App, { autoCleanup: false, shutdown: true });
+    testApp = await createTestApp(App, { autoCleanup: false });
 });
 
 afterAll(() => testApp.cleanup());
@@ -145,7 +147,7 @@ it("is healthy", () =>
         .execute());
 ```
 
-With `shutdown: true`, `cleanup()` stops the application as a signal does: it also runs your providers' `shutdown()` and `serverShutdown()`. A pool or timer they close does not keep Jest open, so `forceExit` is not needed.
+`cleanup()` stops the application as a signal does: it also runs your providers' `shutdown()` and `serverShutdown()`. A pool or timer they close does not keep Jest open, so `forceExit` is not needed.
 
 See [Testing](https://doc.expresso-ts.com/docs/features/testing) for `mockProvider`, `loadTest`, `createTestDatabase`, `snapshotRequest`, and matchers.
 
