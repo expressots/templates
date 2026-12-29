@@ -15,9 +15,11 @@ What ships in the scaffold:
 
 Optional v4 features such as typed configuration (`defineConfig` + `Env.*`), interceptors, and the type-safe Event Bus are not pre-wired in this scaffold. Generate them with the CLI (`npx expressots g config`, `npx expressots g interceptor`, `npx expressots g event`) or see the docs linked below.
 
-> Want the type-safe Event Bus example wired in from the start? Answer **Yes** to the "Include the type-safe Event Bus example?" prompt during `expressots new`, or pass `--events` (`-e`) on the command line to get the **application-with-events** variant.
+> Want the type-safe Event Bus example wired in from the start? Answer **Yes** to the "Include the type-safe Event Bus example?" prompt during `expressots new my-app --compat`, or run `expressots new my-app -p npm --compat --events` to get the **application-with-events** variant.
 
 ## Quick start
+
+It needs Node.js 22.15 or newer.
 
 ```bash
 # 1. Install dependencies
@@ -117,7 +119,7 @@ setupExpressoTSMatchers();
 let testApp: TestAppResult;
 
 beforeAll(async () => {
-    testApp = await createTestApp(App, { autoCleanup: false, shutdown: true });
+    testApp = await createTestApp(App, { autoCleanup: false });
 });
 
 afterAll(() => testApp.cleanup());
@@ -130,7 +132,7 @@ it("is healthy", () =>
         .execute());
 ```
 
-With `shutdown: true`, `cleanup()` stops the application as a signal does: it also runs your providers' `shutdown()` and `serverShutdown()`. A pool or timer they close does not keep Jest open, so `forceExit` is not needed.
+`cleanup()` stops the application as a signal does: it also runs your providers' `shutdown()` and `serverShutdown()`. A pool or timer they close does not keep Jest open, so `forceExit` is not needed.
 
 See [Testing](https://doc.expresso-ts.com/docs/features/testing) for `mockProvider`, `loadTest`, `createTestDatabase`, `snapshotRequest`, and matchers.
 
