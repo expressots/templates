@@ -40,7 +40,7 @@ A provider is a reusable building block that other ExpressoTS applications can i
 - **Decorated sample provider** (`GreeterProvider`) with a passing Jest suite.
 - **release-it** + conventional commits + a GitHub release flow.
 - **husky** + commitlint pre-configured.
-- Requires `@expressots/core` 4.x; `package.json` pins the current 4.x release, and you can widen it to a peer range when publishing.
+- For applications on v4's API: `package.json` has it as `"@expressots/core": "npm:@expressots/compat@…"`, pinned to one release.
 
 ## Quick start
 
@@ -95,24 +95,32 @@ Common provider shapes:
 | Cross-cutting concern          | Logger transport, cache, feature-flag provider.              |
 | Configuration                  | A wrapper around `defineConfig` exposing a typed values bag. |
 
-Lifecycle is supported via the core decorators when you need it:
+Open a connection in `bootstrap()` and close it in `shutdown()`. This one uses [`pg`](https://www.npmjs.com/package/pg):
 
 ```ts
-import { provide, postConstruct, preDestroy } from "@expressots/core";
+import { provideSingleton, type IBootstrap, type IShutdown } from "@expressots/core";
+import { Pool } from "pg";
 
-@provide(DbClient)
-export class DbClient {
-  @postConstruct()
-  async connect() {
-    // open the connection once the container resolves the instance
+@provideSingleton(DbClient)
+export class DbClient implements IBootstrap, IShutdown {
+  readonly pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 5_000,
+  });
+
+  async bootstrap(): Promise<void> {
+    await this.pool.query("SELECT 1");
   }
 
-  @preDestroy()
-  async disconnect() {
-    // close when the container disposes
+  async shutdown(): Promise<void> {
+    await this.pool.end();
   }
 }
 ```
+
+The application waits for `bootstrap()` before it opens its port, and does not start if it fails. `shutdown()` runs when the application stops. Both need `@provideSingleton()`, so that the instance that connects is the one that gets injected.
+
+Do not connect in an async `@postConstruct()`: nothing waits for it at the start, and a controller that injects such a provider stops the start with an error.
 
 ## Scripts
 
