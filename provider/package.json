@@ -6,7 +6,7 @@
   "main": "./lib/cjs/index.js",
   "types": "./lib/cjs/types/index.d.ts",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=20.19.0"
   },
   "exports": {
     ".": {
@@ -66,7 +66,7 @@
     "lint:fix": "eslint \"src/**/*.ts\" --fix"
   },
   "dependencies": {
-    "@expressots/core": "npm:@expressots/compat@5.0.0"
+    "@expressots/core": "4.6.5"
   },
   "devDependencies": {
     "@commitlint/cli": "19.5.0",

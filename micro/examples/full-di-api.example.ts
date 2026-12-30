@@ -1,13 +1,16 @@
 /**
- * A DI container in a single file, with `createMicroAPI()`
+ * Graduating from `micro()` to the full `application` template
  *
- * `createMicroAPI()` is deprecated and goes in v6: take `micro()` for one file,
- * and a v5 project or the `application` template for dependency injection.
+ * The `micro` template ships with the lightweight `micro()` fluent API. Once
+ * you start needing real dependency injection, lifecycle hooks, interceptors,
+ * guards, events and auto-discovered modules, the right move is to graduate to
+ * the `application` template:
  *
- *     expressots new my-app                                          # v5
- *     expressots new my-app -p npm --compat --template application   # v4
+ *     expressots new my-app --template application
  *
- * This example stays for the applications that use it. It wires up:
+ * For projects that want a single-file footprint but still need an IoC
+ * container, you can use the intermediate `createMicroAPI()` API shown below.
+ * This example keeps a single file but wires up:
  *  - a DI container
  *  - a structured Logger
  *  - JSON parsing + a custom logging middleware
@@ -113,9 +116,9 @@ app.listen(3000, {
  * | API                  | When to use                                          |
  * |----------------------|------------------------------------------------------|
  * | micro()              | Single-file APIs, serverless, sub-100ms cold start   |
- * | createMicroAPI()     | Deprecated: only applications that already use it    |
- * | v5 project, or the   | DI, modules, lifecycle hooks, interceptors, guards,  |
- * | `application` tpl    | events, large codebases                              |
+ * | createMicroAPI()     | Single-file APIs + DI / providers (this example)     |
+ * | `application` tpl    | Modules, lifecycle hooks, interceptors, guards,      |
+ * |                      | events, auto-discovery, large codebases              |
  *
  * Going further:
  *  - https://doc.expresso-ts.com/docs/guides/micro-api
